@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>仓位计算器</title>
+</head>
+<body style="font-family:Arial;padding:20px;max-width:500px;margin:0 auto;background:#1a1a2e;color:#fff;">
+    <h1 style="text-align:center;color:#4ade80;">仓位计算器</h1>
+
+    <div style="background:#16213e;padding:20px;border-radius:12px;margin:20px 0;">
+        <p style="margin-bottom:10px;">
+            <label style="display:block;margin-bottom:5px;color:#94a3b8;">总仓位</label>
+            <input type="number" id="totalPosition" placeholder="100000" style="width:100%;padding:12px;font-size:16px;border:2px solid #334155;border-radius:8px;background:#1e293b;color:#fff;box-sizing:border-box;">
+        </p>
+
+        <p style="margin-bottom:10px;">
+            <label style="display:block;margin-bottom:5px;color:#94a3b8;">止损比例 (%)</label>
+            <input type="number" id="stopLossPercent" placeholder="2" style="width:100%;padding:12px;font-size:16px;border:2px solid #334155;border-radius:8px;background:#1e293b;color:#fff;box-sizing:border-box;">
+        </p>
+
+        <p style="margin-bottom:10px;">
+            <label style="display:block;margin-bottom:5px;color:#94a3b8;">进场点</label>
+            <input type="number" id="entryPoint" placeholder="1.1000" style="width:100%;padding:12px;font-size:16px;border:2px solid #334155;border-radius:8px;background:#1e293b;color:#fff;box-sizing:border-box;">
+        </p>
+
+        <p style="margin-bottom:10px;">
+            <label style="display:block;margin-bottom:5px;color:#94a3b8;">止损点</label>
+            <input type="number" id="stopLossPoint" placeholder="1.0950" style="width:100%;padding:12px;font-size:16px;border:2px solid #334155;border-radius:8px;background:#1e293b;color:#fff;box-sizing:border-box;">
+        </p>
+
+        <p style="margin-bottom:15px;">
+            <label style="display:block;margin-bottom:5px;color:#94a3b8;">盈亏比</label>
+            <input type="number" id="riskReward" placeholder="2" style="width:100%;padding:12px;font-size:16px;border:2px solid #334155;border-radius:8px;background:#1e293b;color:#fff;box-sizing:border-box;">
+        </p>
+
+        <div style="display:flex;gap:10px;">
+            <button id="btnClear" style="flex:1;padding:14px;font-size:16px;background:#334155;color:#fff;border:none;border-radius:8px;">重置</button>
+            <button id="btnCalculate" style="flex:1;padding:14px;font-size:16px;background:#4ade80;color:#1a1a2e;border:none;border-radius:8px;font-weight:bold;">计算</button>
+        </div>
+    </div>
+
+    <div id="resultPanel" style="background:#0f3460;padding:20px;border-radius:12px;display:none;">
+        <h3 style="margin-bottom:15px;color:#4ade80;">计算结果</h3>
+        <p style="margin-bottom:10px;">止损金额: <span id="lossAmount" style="color:#f87171;font-weight:bold;">-</span></p>
+        <p style="margin-bottom:10px;">价格风险: <span id="risk" style="color:#fb923c;font-weight:bold;">-</span></p>
+        <p style="margin-bottom:10px;">止盈点: <span id="profitPoint" style="color:#4ade80;font-weight:bold;">-</span></p>
+    </div>
+
+    <script>
+        var btnCalculate = document.getElementById('btnCalculate');
+        var btnClear = document.getElementById('btnClear');
+        var totalPosition = document.getElementById('totalPosition');
+        var stopLossPercent = document.getElementById('stopLossPercent');
+        var entryPoint = document.getElementById('entryPoint');
+        var stopLossPoint = document.getElementById('stopLossPoint');
+        var riskReward = document.getElementById('riskReward');
+        var resultPanel = document.getElementById('resultPanel');
+        var lossAmount = document.getElementById('lossAmount');
+        var risk = document.getElementById('risk');
+        var profitPoint = document.getElementById('profitPoint');
+
+        function calculate() {
+            var total = parseFloat(totalPosition.value);
+            var percent = parseFloat(stopLossPercent.value);
+            var entry = parseFloat(entryPoint.value);
+            var stop = parseFloat(stopLossPoint.value);
+            var rr = parseFloat(riskReward.value);
+
+            if (isNaN(total) || isNaN(percent) || isNaN(entry) || isNaN(stop) || isNaN(rr)) {
+                return;
+            }
+
+            var loss = total * (percent / 100);
+            var priceRisk = Math.abs(entry - stop);
+            var profit = entry + (priceRisk * rr);
+
+            lossAmount.textContent = '$' + loss.toLocaleString();
+            risk.textContent = priceRisk.toLocaleString();
+            profitPoint.textContent = profit.toLocaleString();
+
+            resultPanel.style.display = 'block';
+        }
+
+        function clearAll() {
+            totalPosition.value = '';
+            stopLossPercent.value = '';
+            entryPoint.value = '';
+            stopLossPoint.value = '';
+            riskReward.value = '';
+            resultPanel.style.display = 'none';
+        }
+
+        btnCalculate.onclick = function() {
+            calculate();
+        };
+
+        btnClear.onclick = function() {
+            clearAll();
+        };
+
+        totalPosition.oninput = calculate;
+        stopLossPercent.oninput = calculate;
+        entryPoint.oninput = calculate;
+        stopLossPoint.oninput = calculate;
+        riskReward.oninput = calculate;
+    </script>
+</body>
+</html>
